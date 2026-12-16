@@ -10,6 +10,33 @@ Python (stdlib only) · GitHub Action · TOML policies · paired bootstrap · Mc
 
 ---
 
+## In plain English
+
+AI apps change all the time: a new prompt, a new model, new search settings. A change can raise the average score and still break things that used to work. This tool is the checkpoint that answers one question: *is this change safe to ship?*
+
+**Think of it like** a driving test on a fixed route. A good average does not get you a licence if you ran a red light on the way.
+
+**What happens when you run it**
+1. You run the old and the new version of your AI on the same fixed list of test questions with known answers.
+2. The tool compares them question by question, not just on the average.
+3. It blocks the change if any question that used to pass now fails, or any group of questions got worse. The report also says how sure you can be that a gain is real.
+
+**Try it** with real results from one of my other projects (needs Python 3.11+):
+
+```bash
+git clone https://github.com/simplyfai-tech/ai-release-gate && cd ai-release-gate
+pip install .
+evalgate compare examples/recall-radar/runs/bm25.json examples/recall-radar/runs/dense.json \
+  --policy examples/recall-radar/gate.toml
+```
+
+**What we measured:** that example is a change that raised search accuracy from 0.69 to 0.78. The gate blocks it, because 2 questions that used to work now fail.
+
+**Words we use**
+- **Golden set:** the fixed list of test questions with known right answers.
+- **Slice:** a group of questions of one kind, such as "hard wording" or "exact lookups".
+- **Confidence interval:** the range the true gain probably sits in. If it includes zero, the gain may be luck.
+
 ## Why
 
 Vehicle software doesn't ship because the average looks good. It ships when every test in the regression suite passes, and a test that used to pass and now fails stops the release, whatever the averages say.
@@ -135,7 +162,7 @@ evalgate calibrate judge_labels.jsonl --min-kappa 0.6
 
 **GitHub Action:** gate every pull request that touches a prompt, model or retriever:
 ```yaml
-- uses: simplyfai-tech/evalgate@main
+- uses: simplyfai-tech/ai-release-gate@main
   with:
     baseline: evals/baseline.json      # committed run of what is in production
     candidate: evals/candidate.json    # produced earlier in the job by your eval script
