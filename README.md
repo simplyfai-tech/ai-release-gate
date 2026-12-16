@@ -1,10 +1,12 @@
-# EvalGate
+# AI Release Gate
+
+CLI and GitHub Action: `evalgate`.
 
 **A release gate for AI systems. A prompt, model or retrieval change ships only if it holds up on a version-locked golden set: no golden case that used to pass may start failing, no slice may regress, and every claimed improvement comes with a confidence interval.**
 
 Python (stdlib only) · GitHub Action · TOML policies · paired bootstrap · McNemar's exact test · Cohen's kappa
 
-![ci](https://github.com/simplyfai-tech/evalgate/actions/workflows/ci.yml/badge.svg)
+![ci](https://github.com/simplyfai-tech/ai-release-gate/actions/workflows/ci.yml/badge.svg)
 
 ---
 
@@ -22,7 +24,7 @@ AI teams mostly gate on one number: "accuracy went from 69% to 78%, ship it". Ev
 
 ## The gate on real data
 
-Scenarios 1–3 use real per-question results from [failure-knowledge-copilot](https://github.com/simplyfai-tech/failure-knowledge-copilot): 32 golden questions over NHTSA and FDA recalls, four retrieval configurations, one policy ([`gate.toml`](examples/failure-knowledge-copilot/gate.toml)). Scenario 4 gates a multi-agent design decision with real results from [regression-crew](https://github.com/simplyfai-tech/regression-crew).
+Scenarios 1 to 3 use real per-question results from [recall-radar](https://github.com/simplyfai-tech/recall-radar): 32 golden questions over NHTSA and FDA recalls, four retrieval configurations, one policy ([`gate.toml`](examples/recall-radar/gate.toml)). Scenario 4 gates a multi-agent design decision with real results from [bug-to-test-agents](https://github.com/simplyfai-tech/bug-to-test-agents).
 
 ### 1. Removing the reranker: blocked ❌
 
@@ -58,7 +60,7 @@ No golden case lost, every slice holds, and the hit@5 gain is significant (p = 0
 
 ### 4. Should the multi-agent crew replace the single agent? Passes ✅, with a caveat the gate makes visible
 
-[regression-crew](https://github.com/simplyfai-tech/regression-crew) writes regression tests for 12 real cantools bugs; a test counts only if it fails before the fix and passes after. Baseline: one LLM call. Candidate: the LangGraph crew (triage, root cause, author, reviewer, bench feedback, up to 3 attempts). Same model, Claude Haiku 5.5. Policy: [`gate.toml`](examples/regression-crew/gate.toml).
+[bug-to-test-agents](https://github.com/simplyfai-tech/bug-to-test-agents) writes regression tests for 12 real cantools bugs; a test counts only if it fails before the fix and passes after. Baseline: one LLM call. Candidate: the LangGraph crew (triage, root cause, author, reviewer, bench feedback, up to 3 attempts). Same model, Claude Haiku 5.5. Policy: [`gate.toml`](examples/bug-to-test-agents/gate.toml).
 
 | Metric | Single agent | Crew | Δ | 95% CI of Δ | New failures | New passes | McNemar p |
 |---|---|---|---|---|---|---|---|
@@ -72,7 +74,7 @@ It passes: no bug the single agent handled is lost, and the bootstrap interval e
 
 ### Golden-set hygiene caught a weakness in the demo itself
 
-`evalgate check-suite` on the same golden set reports that the `lookup` slice has 2 questions and `filtered` has 1. A slice-level rule on 1–2 cases is a weak signal on its own. In scenario 2, the lookup "regression" is a single question. The blocking evidence that holds up is the pair of golden questions that newly fail. That's why EvalGate treats new failures as a rule in their own right, not something derived from averages.
+`evalgate check-suite` on the same golden set reports that the `lookup` slice has 2 questions and `filtered` has 1. A slice-level rule on 1 to 2 cases is a weak signal on its own. In scenario 2, the lookup "regression" is a single question. The blocking evidence that holds up is the pair of golden questions that newly fail. That's why EvalGate treats new failures as a rule in their own right, not something derived from averages.
 
 ## How it works
 
@@ -125,7 +127,7 @@ tolerance = 0.0
 
 **CLI:**
 ```bash
-pip install git+https://github.com/simplyfai-tech/evalgate
+pip install git+https://github.com/simplyfai-tech/ai-release-gate
 evalgate check-suite golden.jsonl --text-fields question --slice-field type
 evalgate compare baseline.json candidate.json --policy gate.toml --md report.md   # exit 1 = blocked
 evalgate calibrate judge_labels.jsonl --min-kappa 0.6
@@ -152,7 +154,7 @@ evalgate/hygiene.py    duplicates, near-duplicates, held-out leakage, tiny slice
 evalgate/report.py     markdown report for PR comments
 evalgate/cli.py        evalgate compare | calibrate | check-suite | hash | import-retrieval | import-pass-fail
 action.yml             composite GitHub Action
-examples/              real runs from failure-knowledge-copilot and regression-crew, each with its gate.toml
+examples/              real runs from recall-radar and bug-to-test-agents, each with its gate.toml
 tests/                 19 tests, including all four scenarios above
 ```
 
@@ -162,13 +164,17 @@ EvalGate is the release gate for four agentic-AI projects, each with its own gol
 
 | Project | Golden set |
 |---|---|
-| [secure-gmail-mcp-server](https://github.com/simplyfai-tech/secure-gmail-mcp-server) | 20 prompt-injection cases (14 attacks, 6 controls) |
-| [failure-knowledge-copilot](https://github.com/simplyfai-tech/failure-knowledge-copilot) | 35 retrieval questions over NHTSA and FDA recalls |
-| [ai-qa-agent](https://github.com/simplyfai-tech/ai-qa-agent) | 10 injected faults + 3 intended changes |
-| [regression-crew](https://github.com/simplyfai-tech/regression-crew) | 12 real cantools bugs, fail-to-pass |
+| [gmail-mcp-draft-only](https://github.com/simplyfai-tech/gmail-mcp-draft-only) | 20 prompt-injection cases (14 attacks, 6 controls) |
+| [recall-radar](https://github.com/simplyfai-tech/recall-radar) | 35 retrieval questions over NHTSA and FDA recalls |
+| [ai-test-engineer](https://github.com/simplyfai-tech/ai-test-engineer) | 10 injected faults + 3 intended changes |
+| [bug-to-test-agents](https://github.com/simplyfai-tech/bug-to-test-agents) | 12 real cantools bugs, fail-to-pass |
 
 ## Author
 
 **Sasidhar Hari:** test and validation engineering leader moving agentic AI from proof of concept to production. I owned the release gate every vehicle software release passed at Scout Motors, and led LLM harness and golden-set evaluation for a production AI assistant at GM. [LinkedIn](https://www.linkedin.com/in/sasidharhari)
 
 MIT licensed.
+
+## Legal
+
+Independent personal project. The example runs come from my own projects (recall-radar, bug-to-test-agents) and contain no third-party data beyond what those repos document.

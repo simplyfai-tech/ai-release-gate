@@ -16,9 +16,9 @@ jobs:
       - name: Unit tests (stats, policy, judge calibration, hygiene, CLI)
         run: python -m unittest discover tests -v
       - name: Package installs and exposes the CLI
-        run: pip install . && evalgate hash examples/failure-knowledge-copilot/golden_set.jsonl
+        run: pip install . && evalgate hash examples/recall-radar/golden_set.jsonl
 
-  # The action gating real runs from failure-knowledge-copilot: one must pass, one must be blocked.
+  # The action gating real runs from recall-radar: one must pass, one must be blocked.
   gate-passes-an-improvement:
     runs-on: ubuntu-latest
     steps:
@@ -26,9 +26,9 @@ jobs:
       - id: gate
         uses: ./
         with:
-          baseline: examples/failure-knowledge-copilot/runs/bm25.json
-          candidate: examples/failure-knowledge-copilot/runs/hybrid_rerank.json
-          policy: examples/failure-knowledge-copilot/gate.toml
+          baseline: examples/recall-radar/runs/bm25.json
+          candidate: examples/recall-radar/runs/hybrid_rerank.json
+          policy: examples/recall-radar/gate.toml
           comment: "false"
       - run: test "${{ steps.gate.outputs.verdict }}" = "PASS"
 
@@ -39,9 +39,9 @@ jobs:
       - id: gate
         uses: ./
         with:
-          baseline: examples/regression-crew/runs/single.json
-          candidate: examples/regression-crew/runs/crew.json
-          policy: examples/regression-crew/gate.toml
+          baseline: examples/bug-to-test-agents/runs/single.json
+          candidate: examples/bug-to-test-agents/runs/crew.json
+          policy: examples/bug-to-test-agents/gate.toml
           comment: "false"
       - run: test "${{ steps.gate.outputs.verdict }}" = "PASS"
 
@@ -52,9 +52,9 @@ jobs:
       - id: gate
         uses: ./
         with:
-          baseline: examples/failure-knowledge-copilot/runs/hybrid_rerank.json
-          candidate: examples/failure-knowledge-copilot/runs/hybrid.json
-          policy: examples/failure-knowledge-copilot/gate.toml
+          baseline: examples/recall-radar/runs/hybrid_rerank.json
+          candidate: examples/recall-radar/runs/hybrid.json
+          policy: examples/recall-radar/gate.toml
           comment: "false"
           fail-on-regression: "false"
       - run: test "${{ steps.gate.outputs.verdict }}" = "FAIL"

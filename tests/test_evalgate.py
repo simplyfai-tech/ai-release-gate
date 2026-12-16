@@ -13,7 +13,7 @@ from evalgate.stats import cohens_kappa, mcnemar_exact, paired_bootstrap_ci
 from evalgate.suite import CaseResult, Run
 
 ROOT = Path(__file__).resolve().parent.parent
-EX = ROOT / "examples" / "failure-knowledge-copilot"
+EX = ROOT / "examples" / "recall-radar"
 POLICY = load_policy(EX / "gate.toml")
 
 
@@ -43,7 +43,7 @@ class StatsTests(unittest.TestCase):
 
 
 class RealScenarioTests(unittest.TestCase):
-    """The three scenarios in the README, on real failure-knowledge-copilot eval results."""
+    """The three scenarios in the README, on real recall-radar eval results."""
 
     def test_removing_the_reranker_is_blocked(self):
         r = compare(run("hybrid_rerank"), run("hybrid"), POLICY)
@@ -123,14 +123,14 @@ class JudgeAndHygieneTests(unittest.TestCase):
 
 
 class CrewExampleTests(unittest.TestCase):
-    """Real results from regression-crew: single LLM call vs the LangGraph crew, on 12 cantools bugs."""
-    EXC = ROOT / "examples" / "regression-crew"
+    """Real results from bug-to-test-agents: single LLM call vs the LangGraph crew, on 12 cantools bugs."""
+    EXC = ROOT / "examples" / "bug-to-test-agents"
 
     def test_adapter_reproduces_committed_runs_with_fallback_chain(self):
         from evalgate import adapters
         spec = {"fail_to_pass": ["valid"], "first_try": ["first_try_valid", "valid"]}
         for r in ("single", "crew"):
-            got = adapters.pass_fail(self.EXC / "golden_set.jsonl", self.EXC / "raw" / f"{r}.json", "x", "regression-crew", spec)
+            got = adapters.pass_fail(self.EXC / "golden_set.jsonl", self.EXC / "raw" / f"{r}.json", "x", "bug-to-test-agents", spec)
             want = Run.load(self.EXC / "runs" / f"{r}.json")
             self.assertEqual(got.suite_hash, want.suite_hash)
             self.assertEqual({c.id: c.metrics for c in got.cases}, {c.id: c.metrics for c in want.cases})

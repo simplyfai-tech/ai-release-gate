@@ -1,4 +1,4 @@
-# Release policy for the Failure Knowledge Copilot retrieval stack.
+# Release policy for the Recall Radar retrieval stack.
 
 [gate]
 require_same_suite = true

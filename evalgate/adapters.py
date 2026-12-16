@@ -1,10 +1,10 @@
 """Adapters: turn another system's eval output into an EvalGate Run.
 
 retrieval(): rank-based retrieval results, rows of {"id", "first_relevant_rank" | null}, as written by
-failure-knowledge-copilot's evals/run_eval.py. Per case: hit@1, hit@5 (pass/fail) and rr (reciprocal rank, top 10).
+recall-radar's evals/run_eval.py. Per case: hit@1, hit@5 (pass/fail) and rr (reciprocal rank, top 10).
 Cases with no relevant documents (no-answer questions) are not scored on rank metrics.
 
-pass_fail(): any per-case pass/fail results, rows of {"id", <bool fields>}, e.g. regression-crew's
+pass_fail(): any per-case pass/fail results, rows of {"id", <bool fields>}, e.g. bug-to-test-agents's
 evals/results/<runner>.json. Each metric is read from the first field in its fallback chain that the row has
 (`first_try=first_try_valid,valid`: runners without retries pass on the first try exactly when they pass).
 """
