@@ -39,10 +39,11 @@ The hard-paraphrase slice halves (0.67 → 0.33). The confidence interval exclud
 |---|---|---|---|---|---|---|---|
 | hit@5 | 0.688 | **0.781** | **+0.094** | [−0.062, +0.250] | **2 (Q17, Q20)** | 5 | 0.453 |
 
-A mean-only gate ships this. EvalGate blocks it for three reasons:
+A mean-only gate ships this. EvalGate blocks it for two reasons:
 - two golden questions that worked before now fail;
-- the `lookup` and `paraphrase` slices regress;
-- the "improvement" isn't significant (the CI crosses zero, p = 0.45).
+- the `lookup` and `paraphrase` slices regress.
+
+The report adds a third warning on top: the "improvement" isn't significant either (the CI crosses zero, p = 0.45).
 
 The dense retriever is better on hard paraphrases and worse on exact lookups, which is a trade-off for a human to decide, not a free win.
 
@@ -53,7 +54,7 @@ The dense retriever is better on hard paraphrases and worse on exact lookups, wh
 | hit@5 | 0.688 | 0.875 | +0.188 | [+0.062, +0.312] | 0 | 6 | 0.031 |
 | hit@1 | 0.562 | 0.719 | +0.156 | [+0.031, +0.281] | 0 | 5 | 0.063 |
 
-No golden case lost, every slice holds, and the gain is significant.
+No golden case lost, every slice holds, and the hit@5 gain is significant (p = 0.031).
 
 ### 4. Should the multi-agent crew replace the single agent? Passes ✅, with a caveat the gate makes visible
 
