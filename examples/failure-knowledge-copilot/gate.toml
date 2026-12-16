@@ -1,0 +1,19 @@
+# Release policy for the Failure Knowledge Copilot retrieval stack.
+
+[gate]
+require_same_suite = true
+
+[metrics."hit@5"]
+min = 0.70              # floor: the copilot must find the right recall in the top 5 for 70% of questions
+max_drop = 0.0          # no aggregate drop vs the shipped version
+max_new_failures = 0    # no golden question that used to pass may start failing
+
+[metrics."hit@1"]
+max_drop = 0.05
+
+[metrics.rr]
+max_drop = 0.03
+
+[slices]
+no_regression = ["hit@5"]   # every question type must hold its ground, not just the average
+tolerance = 0.0

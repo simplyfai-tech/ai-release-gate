@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "evalgate"
+version = "1.0.0"
+description = "Release gate for AI systems, driven by version-locked golden sets"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [{ name = "Sasidhar Hari" }]
+dependencies = []
+
+[project.scripts]
+evalgate = "evalgate.cli:main"
+
+[tool.setuptools]
+packages = ["evalgate"]

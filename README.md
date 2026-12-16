@@ -1,0 +1,159 @@
+# EvalGate
+
+**A release gate for AI systems. A prompt, model or retrieval change ships only if it holds up on a version-locked golden set: no golden case that used to pass may start failing, no slice may regress, and every claimed improvement comes with a confidence interval.**
+
+Python (stdlib only) · GitHub Action · TOML policies · paired bootstrap · McNemar's exact test · Cohen's kappa
+
+![ci](https://github.com/simplyfai-tech/evalgate/actions/workflows/ci.yml/badge.svg)
+
+---
+
+## Why
+
+Vehicle software doesn't ship because the average looks good. It ships when every test in the regression suite passes, and a test that used to pass and now fails stops the release, whatever the averages say.
+
+AI teams mostly gate on one number: "accuracy went from 69% to 78%, ship it". EvalGate brings release-gate discipline to that decision:
+
+- **A regression is a golden case that flipped from pass to fail**, even when the mean goes up.
+- **Every slice must hold its ground.** An overall gain that sacrifices one question type is a regression for those users.
+- **Small golden sets carry uncertainty.** Every delta gets a 95% confidence interval and, for pass/fail metrics, an exact significance test.
+- **Results are pinned to one version of the golden set.** Edit the set and old baselines no longer compare.
+- **An LLM judge has to earn its place.** Its agreement with human labels is checked before its scores can gate anything.
+
+## The gate on real data
+
+The demo uses real per-question results from [failure-knowledge-copilot](https://github.com/simplyfai-tech/failure-knowledge-copilot): 32 golden questions over NHTSA and FDA recalls, four retrieval configurations, one policy ([`gate.toml`](examples/failure-knowledge-copilot/gate.toml)).
+
+### 1. Removing the reranker: blocked ❌
+
+| Metric | Baseline (hybrid + rerank) | Candidate (hybrid) | Δ | 95% CI of Δ | New failures | McNemar p |
+|---|---|---|---|---|---|---|
+| hit@5 | 0.875 | 0.750 | −0.125 | [−0.250, −0.031] | 4 (H03, H06, H10, H11) | 0.125 |
+| hit@1 | 0.719 | 0.531 | −0.188 | [−0.344, −0.062] | 6 | 0.031 |
+
+The hard-paraphrase slice halves (0.67 → 0.33). The confidence interval excludes zero: the loss is real.
+
+### 2. Accuracy goes up, and the gate still says no ❌
+
+| Metric | Baseline (BM25) | Candidate (dense) | Δ | 95% CI of Δ | New failures | New passes | McNemar p |
+|---|---|---|---|---|---|---|---|
+| hit@5 | 0.688 | **0.781** | **+0.094** | [−0.062, +0.250] | **2 (Q17, Q20)** | 5 | 0.453 |
+
+A mean-only gate ships this. EvalGate blocks it for three reasons:
+- two golden questions that worked before now fail;
+- the `lookup` and `paraphrase` slices regress;
+- the "improvement" isn't significant (the CI crosses zero, p = 0.45).
+
+The dense retriever is better on hard paraphrases and worse on exact lookups, which is a trade-off for a human to decide, not a free win.
+
+### 3. A real improvement: passes ✅
+
+| Metric | Baseline (BM25) | Candidate (hybrid + rerank) | Δ | 95% CI of Δ | New failures | New passes | McNemar p |
+|---|---|---|---|---|---|---|---|
+| hit@5 | 0.688 | 0.875 | +0.188 | [+0.062, +0.312] | 0 | 6 | 0.031 |
+| hit@1 | 0.562 | 0.719 | +0.156 | [+0.031, +0.281] | 0 | 5 | 0.063 |
+
+No golden case lost, every slice holds, and the gain is significant.
+
+### Golden-set hygiene caught a weakness in the demo itself
+
+`evalgate check-suite` on the same golden set reports that the `lookup` slice has 2 questions and `filtered` has 1. A slice-level rule on 1–2 cases is a weak signal on its own. In scenario 2, the lookup "regression" is a single question. The blocking evidence that holds up is the pair of golden questions that newly fail. That's why EvalGate treats new failures as a rule in their own right, not something derived from averages.
+
+## How it works
+
+```mermaid
+flowchart TB
+  G[("Golden set (JSONL)<br/>ids · slices · dev / held-out splits")] --> H["check-suite<br/>duplicates · held-out leaks · tiny slices"]
+  G --> V["Version hash"]
+  B["Baseline run<br/>per-case metrics"] --> C["compare"]
+  K["Candidate run<br/>per-case metrics"] --> C
+  V --> C
+  P["gate.toml<br/>floors · max drop · max new failures · slice rules"] --> C
+  C --> S["Per metric: Δ, paired bootstrap 95% CI,<br/>pass→fail / fail→pass flips, McNemar p"]
+  C --> SL["Per slice: baseline → candidate"]
+  S --> R{"Verdict"}
+  SL --> R
+  R -->|PASS| OK(["ship · exit 0"])
+  R -->|FAIL| NO(["blocked · exit 1 · PR comment lists the flipped cases"])
+  J["Judge labels vs human labels"] --> CAL["calibrate<br/>accuracy · Cohen's kappa · bias"]
+  CAL -->|"kappa below threshold"| NJ(["judge not trusted to gate"])
+```
+
+**Run format:** any system can be gated. Write one JSON per run, with per-case metrics:
+
+```json
+{"suite": "my-agent", "suite_hash": "d347e38f9e3be876", "runner": "claude-sonnet-4.6 + prompt v7",
+ "cases": [{"id": "Q01", "slice": "paraphrase", "metrics": {"hit@5": 1, "rr": 0.5}}]}
+```
+
+Pass/fail metrics (0/1) get flip lists and McNemar's test; continuous metrics get the bootstrap interval. `evalgate hash golden.jsonl` gives the version hash; `import-retrieval` converts rank-based retrieval results.
+
+**Policy:**
+
+```toml
+[gate]
+require_same_suite = true      # no comparing runs from different golden-set versions
+
+[metrics."hit@5"]
+min = 0.70                     # absolute floor
+max_drop = 0.0                 # no aggregate drop
+max_new_failures = 0           # no golden case may flip pass -> fail
+
+[slices]
+no_regression = ["hit@5"]
+tolerance = 0.0
+```
+
+**LLM-judge calibration:** `evalgate calibrate labels.jsonl --min-kappa 0.6` takes rows of `{"id", "human", "judge"}`. A judge that always says "pass" scores 50% accuracy on a balanced set but **kappa 0**, and is rejected. EvalGate gates on agreement beyond chance, and reports the judge's bias (how much more often it passes than humans do) and the cases where it disagrees.
+
+## Use it
+
+**CLI:**
+```bash
+pip install git+https://github.com/simplyfai-tech/evalgate
+evalgate check-suite golden.jsonl --text-fields question --slice-field type
+evalgate compare baseline.json candidate.json --policy gate.toml --md report.md   # exit 1 = blocked
+evalgate calibrate judge_labels.jsonl --min-kappa 0.6
+```
+
+**GitHub Action:** gate every pull request that touches a prompt, model or retriever:
+```yaml
+- uses: simplyfai-tech/evalgate@main
+  with:
+    baseline: evals/baseline.json      # committed run of what is in production
+    candidate: evals/candidate.json    # produced earlier in the job by your eval script
+    policy: evals/gate.toml
+```
+The report goes to the job summary and as a PR comment: verdict, blocking rules, metric table with confidence intervals, per-slice view, and the exact cases that flipped. This repository's CI uses the action on itself: one job must pass the real improvement and one must block the real regression.
+
+## Repo map
+
+```
+evalgate/suite.py      golden sets, version hash, run format
+evalgate/stats.py      paired bootstrap CI, McNemar exact test, Cohen's kappa (stdlib, deterministic)
+evalgate/compare.py    per-metric and per-slice comparison, TOML policy rules
+evalgate/judge.py      LLM-judge calibration against human labels
+evalgate/hygiene.py    duplicates, near-duplicates, held-out leakage, tiny slices
+evalgate/report.py     markdown report for PR comments
+evalgate/cli.py        evalgate compare | calibrate | check-suite | hash | import-retrieval
+action.yml             composite GitHub Action
+examples/              real runs from failure-knowledge-copilot + gate.toml
+tests/                 17 tests, including the three scenarios above
+```
+
+## Part of a series
+
+EvalGate is the release gate for four agentic-AI projects, each with its own golden set:
+
+| Project | Golden set |
+|---|---|
+| [secure-gmail-mcp-server](https://github.com/simplyfai-tech/secure-gmail-mcp-server) | 20 prompt-injection cases (14 attacks, 6 controls) |
+| [failure-knowledge-copilot](https://github.com/simplyfai-tech/failure-knowledge-copilot) | 35 retrieval questions over NHTSA and FDA recalls |
+| [ai-qa-agent](https://github.com/simplyfai-tech/ai-qa-agent) | 10 injected faults + 3 intended changes |
+| [regression-crew](https://github.com/simplyfai-tech/regression-crew) | 12 real cantools bugs, fail-to-pass |
+
+## Author
+
+**Sasidhar Hari:** test and validation engineering leader moving agentic AI from proof of concept to production. I owned the release gate every vehicle software release passed at Scout Motors, and led LLM harness and golden-set evaluation for a production AI assistant at GM. [LinkedIn](https://www.linkedin.com/in/sasidharhari)
+
+MIT licensed.

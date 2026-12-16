@@ -1,0 +1,295 @@
+{
+ "suite": "failure-knowledge-copilot",
+ "suite_hash": "d347e38f9e3be876",
+ "runner": "dense",
+ "cases": [
+  {
+   "id": "Q01",
+   "slice": "paraphrase",
+   "metrics": {
+    "hit@1": 1.0,
+    "hit@5": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "id": "Q02",
+   "slice": "paraphrase",
+   "metrics": {
+    "hit@1": 0.0,
+    "hit@5": 1.0,
+    "rr": 0.25
+   }
+  },
+  {
+   "id": "Q03",
+   "slice": "paraphrase",
+   "metrics": {
+    "hit@1": 1.0,
+    "hit@5": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "id": "Q04",
+   "slice": "paraphrase",
+   "metrics": {
+    "hit@1": 1.0,
+    "hit@5": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "id": "Q05",
+   "slice": "paraphrase",
+   "metrics": {
+    "hit@1": 0.0,
+    "hit@5": 1.0,
+    "rr": 0.5
+   }
+  },
+  {
+   "id": "Q06",
+   "slice": "paraphrase",
+   "metrics": {
+    "hit@1": 0.0,
+    "hit@5": 1.0,
+    "rr": 0.3333
+   }
+  },
+  {
+   "id": "Q07",
+   "slice": "paraphrase",
+   "metrics": {
+    "hit@1": 1.0,
+    "hit@5": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "id": "Q08",
+   "slice": "paraphrase",
+   "metrics": {
+    "hit@1": 0.0,
+    "hit@5": 1.0,
+    "rr": 0.5
+   }
+  },
+  {
+   "id": "Q09",
+   "slice": "lookup",
+   "metrics": {
+    "hit@1": 1.0,
+    "hit@5": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "id": "Q10",
+   "slice": "filtered",
+   "metrics": {
+    "hit@1": 1.0,
+    "hit@5": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "id": "Q11",
+   "slice": "paraphrase",
+   "metrics": {
+    "hit@1": 1.0,
+    "hit@5": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "id": "Q12",
+   "slice": "paraphrase",
+   "metrics": {
+    "hit@1": 1.0,
+    "hit@5": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "id": "Q13",
+   "slice": "paraphrase",
+   "metrics": {
+    "hit@1": 1.0,
+    "hit@5": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "id": "Q14",
+   "slice": "paraphrase",
+   "metrics": {
+    "hit@1": 1.0,
+    "hit@5": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "id": "Q15",
+   "slice": "paraphrase",
+   "metrics": {
+    "hit@1": 0.0,
+    "hit@5": 1.0,
+    "rr": 0.2
+   }
+  },
+  {
+   "id": "Q16",
+   "slice": "paraphrase",
+   "metrics": {
+    "hit@1": 1.0,
+    "hit@5": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "id": "Q17",
+   "slice": "lookup",
+   "metrics": {
+    "hit@1": 0.0,
+    "hit@5": 0.0,
+    "rr": 0.0
+   }
+  },
+  {
+   "id": "Q18",
+   "slice": "paraphrase",
+   "metrics": {
+    "hit@1": 1.0,
+    "hit@5": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "id": "Q19",
+   "slice": "paraphrase",
+   "metrics": {
+    "hit@1": 1.0,
+    "hit@5": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "id": "Q20",
+   "slice": "paraphrase",
+   "metrics": {
+    "hit@1": 0.0,
+    "hit@5": 0.0,
+    "rr": 0.0
+   }
+  },
+  {
+   "id": "H01",
+   "slice": "hard_paraphrase",
+   "metrics": {
+    "hit@1": 1.0,
+    "hit@5": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "id": "H02",
+   "slice": "hard_paraphrase",
+   "metrics": {
+    "hit@1": 0.0,
+    "hit@5": 1.0,
+    "rr": 0.5
+   }
+  },
+  {
+   "id": "H03",
+   "slice": "hard_paraphrase",
+   "metrics": {
+    "hit@1": 0.0,
+    "hit@5": 1.0,
+    "rr": 0.3333
+   }
+  },
+  {
+   "id": "H04",
+   "slice": "hard_paraphrase",
+   "metrics": {
+    "hit@1": 0.0,
+    "hit@5": 0.0,
+    "rr": 0.1429
+   }
+  },
+  {
+   "id": "H05",
+   "slice": "hard_paraphrase",
+   "metrics": {
+    "hit@1": 0.0,
+    "hit@5": 0.0,
+    "rr": 0.0
+   }
+  },
+  {
+   "id": "H06",
+   "slice": "hard_paraphrase",
+   "metrics": {
+    "hit@1": 0.0,
+    "hit@5": 0.0,
+    "rr": 0.1667
+   }
+  },
+  {
+   "id": "H07",
+   "slice": "hard_paraphrase",
+   "metrics": {
+    "hit@1": 1.0,
+    "hit@5": 1.0,
+    "rr": 1.0
+   }
+  },
+  {
+   "id": "H08",
+   "slice": "hard_paraphrase",
+   "metrics": {
+    "hit@1": 0.0,
+    "hit@5": 1.0,
+    "rr": 0.5
+   }
+  },
+  {
+   "id": "H09",
+   "slice": "hard_paraphrase",
+   "metrics": {
+    "hit@1": 0.0,
+    "hit@5": 0.0,
+    "rr": 0.0
+   }
+  },
+  {
+   "id": "H10",
+   "slice": "hard_paraphrase",
+   "metrics": {
+    "hit@1": 0.0,
+    "hit@5": 1.0,
+    "rr": 0.3333
+   }
+  },
+  {
+   "id": "H11",
+   "slice": "hard_paraphrase",
+   "metrics": {
+    "hit@1": 0.0,
+    "hit@5": 1.0,
+    "rr": 0.25
+   }
+  },
+  {
+   "id": "H12",
+   "slice": "hard_paraphrase",
+   "metrics": {
+    "hit@1": 0.0,
+    "hit@5": 0.0,
+    "rr": 0.0
+   }
+  }
+ ]
+}

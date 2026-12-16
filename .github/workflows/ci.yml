@@ -1,0 +1,47 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests (stats, policy, judge calibration, hygiene, CLI)
+        run: python -m unittest discover tests -v
+      - name: Package installs and exposes the CLI
+        run: pip install . && evalgate hash examples/failure-knowledge-copilot/golden_set.jsonl
+
+  # The action gating real runs from failure-knowledge-copilot: one must pass, one must be blocked.
+  gate-passes-an-improvement:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: gate
+        uses: ./
+        with:
+          baseline: examples/failure-knowledge-copilot/runs/bm25.json
+          candidate: examples/failure-knowledge-copilot/runs/hybrid_rerank.json
+          policy: examples/failure-knowledge-copilot/gate.toml
+          comment: "false"
+      - run: test "${{ steps.gate.outputs.verdict }}" = "PASS"
+
+  gate-blocks-a-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: gate
+        uses: ./
+        with:
+          baseline: examples/failure-knowledge-copilot/runs/hybrid_rerank.json
+          candidate: examples/failure-knowledge-copilot/runs/hybrid.json
+          policy: examples/failure-knowledge-copilot/gate.toml
+          comment: "false"
+          fail-on-regression: "false"
+      - run: test "${{ steps.gate.outputs.verdict }}" = "FAIL"

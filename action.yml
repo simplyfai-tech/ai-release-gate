@@ -1,0 +1,69 @@
+name: EvalGate
+description: Release gate for AI systems. Compares a candidate eval run with the baseline on a version-locked golden set and blocks regressions.
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  baseline:
+    description: Path to the baseline run JSON
+    required: true
+  candidate:
+    description: Path to the candidate run JSON
+    required: true
+  policy:
+    description: Path to the gate policy (TOML)
+    required: false
+    default: ""
+  comment:
+    description: Post the report as a pull request comment
+    required: false
+    default: "true"
+  fail-on-regression:
+    description: Fail the job when the gate is closed
+    required: false
+    default: "true"
+
+outputs:
+  verdict:
+    description: PASS or FAIL
+    value: ${{ steps.gate.outputs.verdict }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install EvalGate
+      shell: bash
+      run: pip install --quiet "$GITHUB_ACTION_PATH"
+    - name: Run the gate
+      id: gate
+      shell: bash
+      env:
+        BASELINE: ${{ inputs.baseline }}
+        CANDIDATE: ${{ inputs.candidate }}
+        POLICY: ${{ inputs.policy }}
+      run: |
+        set +e
+        ARGS=(compare "$BASELINE" "$CANDIDATE" --md evalgate-report.md --json evalgate-report.json)
+        [ -n "$POLICY" ] && ARGS+=(--policy "$POLICY")
+        evalgate "${ARGS[@]}"
+        CODE=$?
+        set -e
+        [ "$CODE" -eq 0 ] && echo "verdict=PASS" >> "$GITHUB_OUTPUT" || echo "verdict=FAIL" >> "$GITHUB_OUTPUT"
+        cat evalgate-report.md >> "$GITHUB_STEP_SUMMARY"
+    - name: Comment on the pull request
+      if: inputs.comment == 'true' && github.event_name == 'pull_request'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR: ${{ github.event.pull_request.number }}
+      run: gh pr comment "$PR" --body-file evalgate-report.md --edit-last --create-if-none || gh pr comment "$PR" --body-file evalgate-report.md
+    - name: Enforce
+      if: inputs.fail-on-regression == 'true' && steps.gate.outputs.verdict == 'FAIL'
+      shell: bash
+      run: |
+        echo "::error::EvalGate closed: the candidate regresses the golden set. See the job summary."
+        exit 1
