@@ -5,6 +5,7 @@
   evalgate check-suite golden.jsonl --text-fields question
   evalgate hash golden.jsonl
   evalgate import-retrieval golden.jsonl results.json --runner NAME --suite NAME --out run.json
+  evalgate import-pass-fail golden.jsonl results.json --metric fail_to_pass=valid --runner NAME --suite NAME --out run.json
 
 Exit code 1 means the gate is closed: the candidate must not ship.
 """
@@ -54,6 +55,15 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--suite", required=True)
     r.add_argument("--out", required=True)
 
+    p = sub.add_parser("import-pass-fail", help="convert per-case pass/fail results into a run")
+    p.add_argument("golden")
+    p.add_argument("results")
+    p.add_argument("--metric", action="append", required=True,
+                   help="NAME=field[,fallback...]; repeatable, e.g. fail_to_pass=valid")
+    p.add_argument("--runner", required=True)
+    p.add_argument("--suite", required=True)
+    p.add_argument("--out", required=True)
+
     a = ap.parse_args(argv)
     if a.cmd == "compare":
         res = compare(Run.load(a.baseline), Run.load(a.candidate), load_policy(a.policy))
@@ -74,6 +84,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if out["ok"] else 1
     if a.cmd == "hash":
         print(suite_hash(load_jsonl(a.golden)))
+        return 0
+    if a.cmd == "import-pass-fail":
+        spec = {m.split("=", 1)[0]: m.split("=", 1)[1].split(",") for m in a.metric}
+        adapters.pass_fail(a.golden, a.results, a.runner, a.suite, spec).save(a.out)
+        print(f"wrote {a.out}")
         return 0
     if a.cmd == "import-retrieval":
         adapters.retrieval(a.golden, a.results, a.runner, a.suite).save(a.out)

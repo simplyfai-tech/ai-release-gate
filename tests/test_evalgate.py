@@ -122,6 +122,31 @@ class JudgeAndHygieneTests(unittest.TestCase):
         self.assertEqual(p, ["slice 'lookup' has only 2 case(s)", "slice 'filtered' has only 1 case(s)"])
 
 
+class CrewExampleTests(unittest.TestCase):
+    """Real results from regression-crew: single LLM call vs the LangGraph crew, on 12 cantools bugs."""
+    EXC = ROOT / "examples" / "regression-crew"
+
+    def test_adapter_reproduces_committed_runs_with_fallback_chain(self):
+        from evalgate import adapters
+        spec = {"fail_to_pass": ["valid"], "first_try": ["first_try_valid", "valid"]}
+        for r in ("single", "crew"):
+            got = adapters.pass_fail(self.EXC / "golden_set.jsonl", self.EXC / "raw" / f"{r}.json", "x", "regression-crew", spec)
+            want = Run.load(self.EXC / "runs" / f"{r}.json")
+            self.assertEqual(got.suite_hash, want.suite_hash)
+            self.assertEqual({c.id: c.metrics for c in got.cases}, {c.id: c.metrics for c in want.cases})
+
+    def test_crew_replaces_single_without_losing_a_case(self):
+        pol = load_policy(self.EXC / "gate.toml")
+        res = compare(Run.load(self.EXC / "runs" / "single.json"), Run.load(self.EXC / "runs" / "crew.json"), pol)
+        f2p = res["metrics"]["fail_to_pass"]
+        self.assertEqual(res["verdict"], "PASS")
+        self.assertEqual((f2p["new_failures"], f2p["new_passes"]), ([], ["RG01", "RG03", "RG05", "RG10"]))
+        self.assertEqual(f2p["mcnemar_p"], 0.125)      # 4 one-way flips: the smallest p an exact test can give
+        self.assertGreater(f2p["ci95"][0], 0)          # while the bootstrap CI already excludes zero
+        back = compare(Run.load(self.EXC / "runs" / "crew.json"), Run.load(self.EXC / "runs" / "single.json"), pol)
+        self.assertEqual(back["verdict"], "FAIL")      # going back to the single agent loses 4 bugs
+
+
 class CliTests(unittest.TestCase):
     def cli(self, *args):
         return subprocess.run([sys.executable, "-m", "evalgate", *args], cwd=ROOT, capture_output=True, text=True)

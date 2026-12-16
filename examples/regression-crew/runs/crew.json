@@ -1,0 +1,103 @@
+{
+ "suite": "regression-crew",
+ "suite_hash": "cd28ff1424ee6d53",
+ "runner": "crew (Claude Haiku 5.5)",
+ "cases": [
+  {
+   "id": "RG01",
+   "slice": "dbc",
+   "metrics": {
+    "fail_to_pass": 1.0,
+    "first_try": 0.0
+   }
+  },
+  {
+   "id": "RG02",
+   "slice": "dbc",
+   "metrics": {
+    "fail_to_pass": 1.0,
+    "first_try": 1.0
+   }
+  },
+  {
+   "id": "RG03",
+   "slice": "sym",
+   "metrics": {
+    "fail_to_pass": 1.0,
+    "first_try": 0.0
+   }
+  },
+  {
+   "id": "RG04",
+   "slice": "sym",
+   "metrics": {
+    "fail_to_pass": 0.0,
+    "first_try": 0.0
+   }
+  },
+  {
+   "id": "RG05",
+   "slice": "sym",
+   "metrics": {
+    "fail_to_pass": 1.0,
+    "first_try": 0.0
+   }
+  },
+  {
+   "id": "RG06",
+   "slice": "decoding",
+   "metrics": {
+    "fail_to_pass": 1.0,
+    "first_try": 0.0
+   }
+  },
+  {
+   "id": "RG07",
+   "slice": "decoding",
+   "metrics": {
+    "fail_to_pass": 0.0,
+    "first_try": 0.0
+   }
+  },
+  {
+   "id": "RG08",
+   "slice": "c_source",
+   "metrics": {
+    "fail_to_pass": 0.0,
+    "first_try": 0.0
+   }
+  },
+  {
+   "id": "RG09",
+   "slice": "logreader",
+   "metrics": {
+    "fail_to_pass": 1.0,
+    "first_try": 1.0
+   }
+  },
+  {
+   "id": "RG10",
+   "slice": "logreader",
+   "metrics": {
+    "fail_to_pass": 1.0,
+    "first_try": 1.0
+   }
+  },
+  {
+   "id": "RG11",
+   "slice": "arxml",
+   "metrics": {
+    "fail_to_pass": 0.0,
+    "first_try": 0.0
+   }
+  },
+  {
+   "id": "RG12",
+   "slice": "kcd",
+   "metrics": {
+    "fail_to_pass": 0.0,
+    "first_try": 0.0
+   }
+  }
+ ]
+}

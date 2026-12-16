@@ -32,6 +32,19 @@ jobs:
           comment: "false"
       - run: test "${{ steps.gate.outputs.verdict }}" = "PASS"
 
+  gate-passes-crew-over-single-agent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: gate
+        uses: ./
+        with:
+          baseline: examples/regression-crew/runs/single.json
+          candidate: examples/regression-crew/runs/crew.json
+          policy: examples/regression-crew/gate.toml
+          comment: "false"
+      - run: test "${{ steps.gate.outputs.verdict }}" = "PASS"
+
   gate-blocks-a-regression:
     runs-on: ubuntu-latest
     steps:

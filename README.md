@@ -22,7 +22,7 @@ AI teams mostly gate on one number: "accuracy went from 69% to 78%, ship it". Ev
 
 ## The gate on real data
 
-The demo uses real per-question results from [failure-knowledge-copilot](https://github.com/simplyfai-tech/failure-knowledge-copilot): 32 golden questions over NHTSA and FDA recalls, four retrieval configurations, one policy ([`gate.toml`](examples/failure-knowledge-copilot/gate.toml)).
+Scenarios 1–3 use real per-question results from [failure-knowledge-copilot](https://github.com/simplyfai-tech/failure-knowledge-copilot): 32 golden questions over NHTSA and FDA recalls, four retrieval configurations, one policy ([`gate.toml`](examples/failure-knowledge-copilot/gate.toml)). Scenario 4 gates a multi-agent design decision with real results from [regression-crew](https://github.com/simplyfai-tech/regression-crew).
 
 ### 1. Removing the reranker: blocked ❌
 
@@ -55,6 +55,20 @@ The dense retriever is better on hard paraphrases and worse on exact lookups, wh
 
 No golden case lost, every slice holds, and the gain is significant.
 
+### 4. Should the multi-agent crew replace the single agent? Passes ✅, with a caveat the gate makes visible
+
+[regression-crew](https://github.com/simplyfai-tech/regression-crew) writes regression tests for 12 real cantools bugs; a test counts only if it fails before the fix and passes after. Baseline: one LLM call. Candidate: the LangGraph crew (triage, root cause, author, reviewer, bench feedback, up to 3 attempts). Same model, Claude Haiku 5.5. Policy: [`gate.toml`](examples/regression-crew/gate.toml).
+
+| Metric | Single agent | Crew | Δ | 95% CI of Δ | New failures | New passes | McNemar p |
+|---|---|---|---|---|---|---|---|
+| fail_to_pass | 0.250 | **0.583** | **+0.333** | [+0.083, +0.583] | **0** | 4 (RG01, RG03, RG05, RG10) | 0.125 |
+| first_try | 0.250 | 0.250 | 0.000 | [−0.250, +0.250] | 1 (RG06) | 1 (RG10) | 1.0 |
+
+It passes: no bug the single agent handled is lost, and the bootstrap interval excludes zero. Two things the gate shows that a headline "3 → 7" hides:
+
+- **The win is the retry loop, not a better first draft.** First-try quality is unchanged; it even swapped one case for another. That is the cost side of the decision: the crew spends about 4× as much to get there.
+- **Twelve cases can't settle it statistically.** Four one-way flips give an exact McNemar p of 0.125, the smallest value four flips can produce; p < 0.05 needs at least six. The bootstrap says "real", the exact test says "not proven yet". The fix is a bigger golden set, not a looser threshold.
+
 ### Golden-set hygiene caught a weakness in the demo itself
 
 `evalgate check-suite` on the same golden set reports that the `lookup` slice has 2 questions and `filtered` has 1. A slice-level rule on 1–2 cases is a weak signal on its own. In scenario 2, the lookup "regression" is a single question. The blocking evidence that holds up is the pair of golden questions that newly fail. That's why EvalGate treats new failures as a rule in their own right, not something derived from averages.
@@ -86,7 +100,7 @@ flowchart TB
  "cases": [{"id": "Q01", "slice": "paraphrase", "metrics": {"hit@5": 1, "rr": 0.5}}]}
 ```
 
-Pass/fail metrics (0/1) get flip lists and McNemar's test; continuous metrics get the bootstrap interval. `evalgate hash golden.jsonl` gives the version hash; `import-retrieval` converts rank-based retrieval results.
+Pass/fail metrics (0/1) get flip lists and McNemar's test; continuous metrics get the bootstrap interval. `evalgate hash golden.jsonl` gives the version hash; `import-retrieval` converts rank-based retrieval results; `import-pass-fail` converts any per-case pass/fail results (`--metric fail_to_pass=valid`).
 
 **Policy:**
 
@@ -124,7 +138,7 @@ evalgate calibrate judge_labels.jsonl --min-kappa 0.6
     candidate: evals/candidate.json    # produced earlier in the job by your eval script
     policy: evals/gate.toml
 ```
-The report goes to the job summary and as a PR comment: verdict, blocking rules, metric table with confidence intervals, per-slice view, and the exact cases that flipped. This repository's CI uses the action on itself: one job must pass the real improvement and one must block the real regression.
+The report goes to the job summary and as a PR comment: verdict, blocking rules, metric table with confidence intervals, per-slice view, and the exact cases that flipped. This repository's CI uses the action on itself: two jobs must pass real improvements (scenarios 3 and 4) and one must block the real regression.
 
 ## Repo map
 
@@ -135,10 +149,10 @@ evalgate/compare.py    per-metric and per-slice comparison, TOML policy rules
 evalgate/judge.py      LLM-judge calibration against human labels
 evalgate/hygiene.py    duplicates, near-duplicates, held-out leakage, tiny slices
 evalgate/report.py     markdown report for PR comments
-evalgate/cli.py        evalgate compare | calibrate | check-suite | hash | import-retrieval
+evalgate/cli.py        evalgate compare | calibrate | check-suite | hash | import-retrieval | import-pass-fail
 action.yml             composite GitHub Action
-examples/              real runs from failure-knowledge-copilot + gate.toml
-tests/                 17 tests, including the three scenarios above
+examples/              real runs from failure-knowledge-copilot and regression-crew, each with its gate.toml
+tests/                 19 tests, including all four scenarios above
 ```
 
 ## Part of a series

@@ -1,0 +1,15 @@
+# Release policy for the regression-test generator: may the crew replace the single-agent baseline?
+
+[gate]
+require_same_suite = true
+
+[metrics.fail_to_pass]
+max_drop = 0.0          # the replacement must not write fewer valid regression tests
+max_new_failures = 0    # and must not lose any bug the baseline already handled
+
+[metrics.first_try]
+max_drop = 0.0          # first-attempt quality must hold too (retries cost money)
+
+[slices]
+no_regression = ["fail_to_pass"]
+tolerance = 0.0
