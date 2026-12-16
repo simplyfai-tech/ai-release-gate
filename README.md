@@ -2,7 +2,7 @@
 
 CLI and GitHub Action: `evalgate`.
 
-**A release gate for AI systems. A prompt, model or retrieval change ships only if it holds up on a version-locked golden set: no golden case that used to pass may start failing, no slice may regress, and every claimed improvement comes with a confidence interval.**
+**A checkpoint that decides whether a change to an AI system is safe to ship.**
 
 Python (stdlib only) · GitHub Action · TOML policies · paired bootstrap · McNemar's exact test · Cohen's kappa
 
@@ -36,6 +36,8 @@ evalgate compare examples/recall-radar/runs/bm25.json examples/recall-radar/runs
 - **Golden set:** the fixed list of test questions with known right answers.
 - **Slice:** a group of questions of one kind, such as "hard wording" or "exact lookups".
 - **Confidence interval:** the range the true gain probably sits in. If it includes zero, the gain may be luck.
+
+**For engineers:** A release gate for AI systems. A prompt, model or retrieval change ships only if it holds up on a version-locked golden set: no golden case that used to pass may start failing, no slice may regress, and every claimed improvement comes with a confidence interval.
 
 ## Why
 
