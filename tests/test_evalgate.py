@@ -165,3 +165,17 @@ class CliTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReportEscaping(unittest.TestCase):
+    def test_untrusted_names_cannot_inject_markdown(self):
+        from evalgate.report import markdown
+        evil = "x](https://evil.example) <img src=x> @octocat | `code`"
+        r = {"verdict": "PASS", "candidate": evil, "baseline": "base", "suite": evil, "suite_hash": "abc",
+             "cases": 1, "violations": [evil], "metrics": {}, "slices": {}}
+        import re
+        prose = re.sub(r"`[^`]*`", "", markdown(r))  # code spans render literally, so check the rest
+        self.assertNotIn("<img", prose)
+        self.assertIsNone(re.search(r"(?<!\\)\]\(https://evil", prose))  # only escaped \] may precede (
+        self.assertNotIn("@octocat", prose)
+        self.assertEqual(markdown(r).count("\n|---"), 1)  # pipes cannot open extra table rows
