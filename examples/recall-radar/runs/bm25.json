@@ -1,5 +1,5 @@
 {
- "suite": "failure-knowledge-copilot",
+ "suite": "recall-radar",
  "suite_hash": "d347e38f9e3be876",
  "runner": "bm25",
  "cases": [
