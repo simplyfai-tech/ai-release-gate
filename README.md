@@ -193,7 +193,7 @@ EvalGate is the release gate for four agentic-AI projects, each with its own gol
 
 | Project | Golden set |
 |---|---|
-| [gmail-mcp-draft-only](https://github.com/simplyfai-tech/gmail-mcp-draft-only) | 20 prompt-injection cases (14 attacks, 6 controls) |
+| [gmail-mcp-least-privilege](https://github.com/simplyfai-tech/gmail-mcp-least-privilege) | 20 prompt-injection cases (14 attacks, 6 controls) |
 | [recall-radar](https://github.com/simplyfai-tech/recall-radar) | 35 retrieval questions over NHTSA and FDA recalls |
 | [ai-test-engineer](https://github.com/simplyfai-tech/ai-test-engineer) | 10 injected faults + 3 intended changes |
 | [bug-to-test-agents](https://github.com/simplyfai-tech/bug-to-test-agents) | 12 real cantools bugs, fail-to-pass |
